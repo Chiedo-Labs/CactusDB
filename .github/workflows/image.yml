@@ -1,0 +1,41 @@
+name: Container image
+
+# Builds both images (the secure production profile and the development profile) from the
+# Dockerfile and smoke-tests them the way a user meets them: the bare `docker run`, the generated
+# credentials and fingerprint, the refusal of plain-text and unauthenticated access, and the dev
+# profile's convenience. The build is the full-speed one (full GraphBLAS kernels, OpenMP), which
+# takes a while, so this runs when the image inputs change, weekly, and on demand: not on every PR.
+on:
+  pull_request:
+    paths: ["Dockerfile", "docker/**", "scripts/image-smoke.sh", "scripts/fetch-graphblas.sh", "sys/build.rs", ".github/workflows/image.yml"]
+  schedule:
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  image:
+    name: image (${{ matrix.profile }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { profile: production, target: runtime }
+          - { profile: dev, target: dev }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: ${{ matrix.target }}
+          load: true
+          tags: cactusdb-smoke:${{ matrix.profile }}
+          cache-from: type=gha,scope=linux/amd64
+          cache-to: type=gha,mode=max,scope=linux/amd64
+      - name: Smoke test
+        run: scripts/image-smoke.sh cactusdb-smoke:${{ matrix.profile }} ${{ matrix.profile == 'dev' && 'dev' || '' }}

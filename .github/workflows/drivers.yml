@@ -1,0 +1,61 @@
+name: Driver conformance
+
+# The official Neo4j drivers against a CactusDB server (plain Bolt and TLS). Bolt 5.4 through 5.8.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
+      - run: scripts/fetch-graphblas.sh
+      - run: cargo build --locked -p cactusdb-server --features vendored,compact,openmp
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cactusdb-debug
+          path: target/debug/cactusdb
+
+  python-and-js:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: cactusdb-debug, path: bin }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: chmod +x bin/cactusdb && scripts/driver-tests.sh bin/cactusdb
+
+  java-and-go:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: cactusdb-debug, path: bin }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: actions/setup-go@v5
+        with: { go-version: stable }
+      - name: Start a server
+        run: |
+          chmod +x bin/cactusdb
+          echo admin-password | bin/cactusdb user add admin --role admin --password-stdin --data-dir /tmp/cdb
+          bin/cactusdb serve --data-dir /tmp/cdb --set 'server.bolt_listen="127.0.0.1:7687"' --set 'ops.listen=""' &
+          for _ in $(seq 100); do (echo > /dev/tcp/127.0.0.1/7687) 2>/dev/null && break; sleep 0.1; done
+      - name: Java driver
+        working-directory: server/tests/drivers/java
+        run: mvn -q -B compile exec:java -Dexec.args="127.0.0.1:7687 admin-password"
+      - name: Go driver
+        working-directory: server/tests/drivers/go
+        run: go run . 127.0.0.1:7687 admin-password

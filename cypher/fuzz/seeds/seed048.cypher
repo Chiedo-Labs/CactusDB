@@ -1,0 +1,1 @@
+RETURN null IS NULL, null = null, null AND false, NOT null

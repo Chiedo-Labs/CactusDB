@@ -1,0 +1,57 @@
+name: Fuzz the Cypher front end and the Bolt decoders
+
+# Coverage-guided fuzzing needs nightly Rust, so it runs on a schedule rather than on every push.
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      seconds:
+        description: "Seconds per target"
+        default: "600"
+
+permissions:
+  contents: read
+
+jobs:
+  fuzz:
+    name: fuzz ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [parse, roundtrip, analyze]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-fuzz --locked
+      # 10 minutes per target by default: enough to saturate the TCK-seeded corpus; raise it with
+      # the workflow input when hunting for something specific.
+      - run: scripts/fuzz-cypher.sh ${{ matrix.target }} ${{ inputs.seconds || '600' }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-crash-${{ matrix.target }}
+          path: cypher/fuzz/artifacts/${{ matrix.target }}/
+
+  fuzz-bolt:
+    name: fuzz bolt ${{ matrix.target }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        target: [packstream, message, framing]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@nightly
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install cargo-fuzz --locked
+      - run: scripts/fuzz-server.sh ${{ matrix.target }} ${{ inputs.seconds || '600' }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: fuzz-crash-bolt-${{ matrix.target }}
+          path: server/fuzz/artifacts/${{ matrix.target }}/

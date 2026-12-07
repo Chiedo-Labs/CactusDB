@@ -1,0 +1,1 @@
+MERGE (n:Person {id: $id}) ON CREATE SET n.created = timestamp(), n.name = $name ON MATCH SET n.seen = coalesce(n.seen, 0) + 1 RETURN n

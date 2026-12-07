@@ -1,0 +1,1 @@
+RETURN date.truncate('year', date()), duration.between(date(), date()), point({x: 1, y: 2})

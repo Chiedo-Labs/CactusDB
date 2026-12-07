@@ -1,0 +1,15 @@
+[package]
+name = "regen-graphblas-bindings"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+description = "Developer tool: regenerates cactusdb-sys/src/bindings.rs from the pinned GraphBLAS.h with bindgen. Not part of any build."
+
+[dependencies]
+bindgen = { version = "0.73.2", default-features = false, features = ["logging", "prettyplease", "runtime"] }
+sha2 = "0.10"
+
+# Not a member of the CactusDB workspace: bindgen (and libclang) are needed only by whoever
+# regenerates the bindings, never to build or use CactusDB.
+[workspace]

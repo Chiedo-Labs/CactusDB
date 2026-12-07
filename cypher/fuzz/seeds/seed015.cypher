@@ -1,0 +1,1 @@
+MATCH (n) RETURN DISTINCT n.city AS city ORDER BY city

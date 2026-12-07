@@ -1,0 +1,31 @@
+[package]
+name = "cactusdb-sys"
+description = "Raw FFI bindings and build script for SuiteSparse:GraphBLAS (internal, unstable API)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+links = "graphblas"
+publish = false
+
+[features]
+# No native code is built or linked unless one of these is chosen, so a plain `cargo build`
+# of the workspace works without a C toolchain.
+default = []
+# Build SuiteSparse:GraphBLAS from source (CACTUSDB_GRAPHBLAS_SRC) with CMake.
+vendored = []
+# Link a SuiteSparse:GraphBLAS installation (CACTUSDB_GRAPHBLAS_PREFIX or the default linker path).
+system = []
+# Build without the FactoryKernels (fast to compile, slow kernels). For development builds only.
+compact = []
+# Use OpenMP inside GraphBLAS kernels. Disable for a no-OpenMP build.
+openmp = []
+
+# This crate contains FFI, so it is one of the few places allowed to use `unsafe`.
+[lints.rust]
+unsafe_code = "allow"
+non_camel_case_types = "allow"
+non_upper_case_globals = "allow"

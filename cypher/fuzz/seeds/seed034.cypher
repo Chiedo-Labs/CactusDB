@@ -1,0 +1,1 @@
+MATCH (n) WHERE EXISTS { (n)-[:R]->() } RETURN n

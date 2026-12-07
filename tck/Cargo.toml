@@ -1,0 +1,27 @@
+[package]
+name = "cactusdb-tck"
+description = "openCypher TCK runner for CactusDB: allow-list ratchet and front-end conformance checks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+readme = "README.md"
+publish = false
+
+[dependencies]
+gherkin = "0.16"
+cactusdb-cypher = { path = "../cypher" }
+cactusdb-graph = { path = "../graph", optional = true }
+
+[features]
+# Run scenarios against the engine (links GraphBLAS: also enable `vendored` or `system`).
+engine = ["dep:cactusdb-graph"]
+vendored = ["engine", "cactusdb-graph/vendored"]
+system = ["engine", "cactusdb-graph/system"]
+compact = ["cactusdb-graph/compact"]
+openmp = ["cactusdb-graph/openmp"]
+
+[lints]
+workspace = true

@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CactusDB: an openCypher graph database in Rust</title>
+  <meta name="description" content="CactusDB is an open-source graph database in Rust: sparse-matrix topology, openCypher-targeting queries, Bolt protocol.">
+  <style>
+    :root { color-scheme: light dark; --bg: #fbfaf7; --fg: #1d2b22; --muted: #5b6b61; --accent: #2f7d4f; --card: #ffffff; --line: #dfe5df; }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #121815; --fg: #e8efe9; --muted: #9fb0a5; --accent: #6fcf97; --card: #1a221e; --line: #2a362f; }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--fg); }
+    main { max-width: 52rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    h1 { font-size: 2.4rem; margin: 0 0 .25rem; letter-spacing: -.02em; }
+    .tag { color: var(--muted); font-size: 1.15rem; margin: 0 0 1.5rem; }
+    .banner { background: var(--card); border: 1px solid var(--line); border-left: 4px solid var(--accent); padding: .9rem 1.1rem; border-radius: 8px; margin: 1.5rem 0; }
+    .grid { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); margin: 1.5rem 0; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.1rem; }
+    .card h3 { margin: 0 0 .3rem; font-size: 1rem; }
+    .card p { margin: 0; color: var(--muted); font-size: .95rem; }
+    nav a { display: inline-block; margin: 0 1rem .5rem 0; color: var(--accent); font-weight: 600; text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    footer { margin-top: 3rem; color: var(--muted); font-size: .85rem; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: .92em; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>CactusDB</h1>
+  <p class="tag">An open-source graph database in Rust, built on sparse matrices.</p>
+
+  <nav>
+    <a href="book/">User guide</a>
+    <a href="api/cactusdb_graph/">API docs</a>
+    <a href="https://github.com/Chiedo-Labs/CactusDB">Source on GitHub</a>
+  </nav>
+
+  <div class="banner">
+    CactusDB is an <i>experimental</i> Rust-based property graph database built around <a href="https://github.com/DrTimothyAldenDavis/GraphBLAS">SuiteSparse:GraphBLAS</a>, with an openCypher-oriented query engine, Bolt connectivity, snapshot transactions and a cost-based query optimizer. It is available as an early alpha for evaluation and community feedback. <strong>Production-critical use is not yet recommended.</strong>
+  </div>
+
+  <div class="grid">
+    <div class="card"><h3>Matrix-based traversal</h3><p>Each relationship type is a sparse matrix; multi-hop expansion is a semiring multiply over many sources at once.</p></div>
+    <div class="card"><h3>openCypher, Bolt drivers</h3><p>Targets the openCypher specification and speaks Bolt 5.4 to 5.8, so the official Neo4j drivers connect.</p></div>
+    <div class="card"><h3>Snapshot reads</h3><p>Readers never block. One serialized writer per graph publishes copy-on-write versions.</p></div>
+    <div class="card"><h3>Built for AI workloads</h3><p>Knowledge graphs, fraud analysis, GraphRAG and agent memory, with vector search planned.</p></div>
+  </div>
+
+  <footer>
+    Dual-licensed MIT OR Apache-2.0. &ldquo;Cypher&rdquo; is a registered trademark of Neo4j, Inc.; CactusDB targets the openCypher specification and is not approved or certified by the openCypher Implementers Group.
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,1 @@
+MATCH p = shortestPath((a:City {name: 'A'})-[*]-(b:City {name: 'B'})) RETURN nodes(p), relationships(p)

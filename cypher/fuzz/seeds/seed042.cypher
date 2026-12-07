@@ -1,0 +1,1 @@
+MATCH (n) RETURN count(DISTINCT n.x), avg(n.y), min(n.z), max(n.z), collect(n.w)[..3]

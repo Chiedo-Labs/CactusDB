@@ -1,0 +1,3 @@
+# Scenario ids for which the front-end conformance check (`cactusdb-tck frontend`) may deviate
+# from the TCK. One id per line, `#` comments allowed. Every entry needs a comment explaining why.
+# Expected to stay empty.

@@ -1,0 +1,1 @@
+RETURN {a: 1, b: [1, {c: null}]} AS m, [] AS l, {} AS e

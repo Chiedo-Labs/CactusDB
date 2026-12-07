@@ -1,0 +1,1 @@
+MATCH (n) WHERE n.a IS NULL OR n.b IS NOT NULL XOR n.c IN [1, 2] RETURN n

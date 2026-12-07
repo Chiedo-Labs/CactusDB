@@ -1,0 +1,36 @@
+[package]
+name = "cactusdb-matrix"
+description = "Internal sparse-matrix backend abstraction for CactusDB (unstable API)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+publish = false
+
+[dependencies]
+cactusdb-sys = { path = "../sys" }
+
+[features]
+# Pick how SuiteSparse:GraphBLAS is obtained (forwarded to `cactusdb-sys`, see sys/README.md).
+# Without one of `vendored` or `system`, the crate compiles but binaries that use it cannot link.
+vendored = ["cactusdb-sys/vendored"]
+system = ["cactusdb-sys/system"]
+compact = ["cactusdb-sys/compact"]
+openmp = ["cactusdb-sys/openmp"]
+
+# This crate wraps FFI, so it is one of the few places allowed to use `unsafe`.
+# Every `unsafe` block needs a `// SAFETY:` comment.
+[lints.rust]
+unsafe_code = "allow"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+undocumented_unsafe_blocks = "warn"

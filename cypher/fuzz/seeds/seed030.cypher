@@ -1,0 +1,1 @@
+RETURN 0x1F, 0o17, 1e3, .5, 'q\'uote', "dq\"uote", '\u00e9\n'

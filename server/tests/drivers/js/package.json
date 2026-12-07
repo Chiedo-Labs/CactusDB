@@ -1,0 +1,7 @@
+{
+  "name": "cactusdb-driver-check",
+  "private": true,
+  "type": "module",
+  "version": "0.0.0",
+  "dependencies": { "neo4j-driver": "^5.28.0" }
+}

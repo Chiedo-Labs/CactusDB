@@ -1,0 +1,56 @@
+[package]
+name = "cactusdb-server"
+description = "CactusDB server: Bolt protocol, TLS, authentication, roles, metrics and the cactusdb binary"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["graph", "database", "bolt", "cypher", "server"]
+categories = ["database-implementations", "network-programming"]
+publish = false
+
+[lib]
+name = "cactusdb_server"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cactusdb"
+path = "src/main.rs"
+
+[dependencies]
+cactusdb-graph = { path = "../graph" }
+cactusdb-protocol = { path = "../protocol" }
+# Password hashing (Argon2id, RustCrypto, pure Rust).
+argon2 = { version = "0.5", features = ["std", "password-hash", "rand"] }
+clap = { version = "4", features = ["derive", "env"] }
+# TLS: rustls with the `aws-lc-rs` provider (post-quantum key exchange). No OpenSSL.
+rustls = { version = "0.23", default-features = false, features = ["aws-lc-rs", "prefer-post-quantum", "std", "tls12", "logging"] }
+rustls-pki-types = { version = "1", features = ["std"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+signal-hook = "0.3"
+toml = "0.9"
+rpassword = "7"
+aws-lc-rs = "1"
+# Generates the self-signed certificate of a zero-configuration start (`tls.self_signed`).
+# `aws_lc_rs_unstable` adds ML-DSA (post-quantum) keys for the generated certificate.
+rcgen = { version = "0.14", default-features = false, features = ["aws_lc_rs_unstable", "pem"] }
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "json", "ansi", "std"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+# How SuiteSparse:GraphBLAS is obtained; forwarded to the engine (see docs/howto/building-graphblas.md).
+vendored = ["cactusdb-graph/vendored"]
+system = ["cactusdb-graph/system"]
+compact = ["cactusdb-graph/compact"]
+openmp = ["cactusdb-graph/openmp"]
+
+[lints]
+workspace = true

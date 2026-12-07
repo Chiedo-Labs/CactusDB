@@ -1,0 +1,1 @@
+RETURN toString(1), toInteger('1'), toFloat('1.5'), size('abc'), head([1]), last([1]), tail([1, 2])

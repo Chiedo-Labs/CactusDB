@@ -1,0 +1,11 @@
+{
+  "_comment": "Floors for the ratios the `optimizer` benchmark suite reports (scripts/bench-check.py). Ratios, not times, so they hold on noisy CI machines; they are set at roughly a tenth to a third of what a smoke run (20k people, compact GraphBLAS, one core) measures. Raise them when the optimizer gets better; a failing check means a plan got worse, not that the runner was slow.",
+  "point_lookup": { "min_speedup": 25 },
+  "range_lookup": { "min_speedup": 10 },
+  "start_node": { "min_speedup": 15 },
+  "reversed_start": { "min_speedup": 50 },
+  "join_on_selective_end": { "min_speedup": 50 },
+  "small_frontier_expand": { "min_speedup": 0.9 },
+  "plan_cache": { "min_speedup": 1.5 },
+  "index_maintenance": { "max_overhead": 5.0 }
+}

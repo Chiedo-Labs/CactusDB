@@ -1,0 +1,97 @@
+MATCH (n) RETURN n
+@@@
+MATCH (n:Person {name: 'Alice', age: 30}) RETURN n.name, n.age
+@@@
+MATCH (a:Person)-[r:KNOWS {since: 2020}]->(b:Person) WHERE a.age > 30 AND b.name STARTS WITH 'A' RETURN a.name, r.since, b.name ORDER BY a.name DESC, b.name SKIP 5 LIMIT 10
+@@@
+MATCH p = (a)-[:KNOWS*1..3]-(b) WHERE a <> b RETURN p, length(p)
+@@@
+MATCH p = shortestPath((a:City {name: 'A'})-[*]-(b:City {name: 'B'})) RETURN nodes(p), relationships(p)
+@@@
+OPTIONAL MATCH (n)-[r]->() RETURN n, count(r) AS degree
+@@@
+MATCH (a), (b) WHERE NOT (a)-[:KNOWS]->(b) AND a <> b RETURN a, b
+@@@
+UNWIND range(1, 10) AS i WITH i WHERE i % 2 = 0 RETURN collect(i) AS evens, sum(i) AS total
+@@@
+CREATE (a:Person {name: 'A'})-[:KNOWS {w: 1.5}]->(b:Person {name: 'B'}) RETURN a, b
+@@@
+MERGE (n:Person {id: $id}) ON CREATE SET n.created = timestamp(), n.name = $name ON MATCH SET n.seen = coalesce(n.seen, 0) + 1 RETURN n
+@@@
+MATCH (n:Old) SET n:New, n.x = 1, n += {y: 2} REMOVE n:Old, n.z RETURN n
+@@@
+MATCH (n) DETACH DELETE n
+@@@
+MATCH (n)-[r]->(m) DELETE r
+@@@
+MATCH (n) WITH n, count(*) AS c WHERE c > 1 RETURN n, c
+@@@
+MATCH (n) WITH * RETURN *
+@@@
+MATCH (n) RETURN DISTINCT n.city AS city ORDER BY city
+@@@
+RETURN 1 AS a UNION RETURN 2 AS a
+@@@
+RETURN 1 AS a UNION ALL RETURN 2 AS a UNION ALL RETURN 3 AS a
+@@@
+CALL db.labels() YIELD label RETURN label
+@@@
+CALL db.labels
+@@@
+RETURN CASE WHEN 1 < 2 THEN 'a' ELSE 'b' END, CASE 5 WHEN 5 THEN 'five' END
+@@@
+RETURN [x IN range(1, 5) WHERE x > 2 | x * x] AS squares
+@@@
+MATCH (a) RETURN [(a)-[:R]->(b) WHERE b.x > 1 | b.name] AS names
+@@@
+RETURN all(x IN [1, 2] WHERE x > 0), any(x IN [1] WHERE x = 1), none(x IN [] WHERE true), single(x IN [1] WHERE x = 1)
+@@@
+RETURN reduce(s = 0, x IN [1, 2, 3] | s + x)
+@@@
+RETURN 1 < 2 < 3, 1 <= 2 <> 3
+@@@
+RETURN 2 ^ 3 ^ 2, -2 ^ 2, 7 % 3, 10 / 4, 1 - -1
+@@@
+RETURN 'a' + 'b', [1] + [2], 1 + 2.5
+@@@
+RETURN x[0], x[1..2], x[..2], x[1..], x['k'], x.k.j
+@@@
+RETURN {a: 1, b: [1, {c: null}]} AS m, [] AS l, {} AS e
+@@@
+RETURN 0x1F, 0o17, 1e3, .5, 'q\'uote', "dq\"uote", '\u00e9\n'
+@@@
+MATCH (n) WHERE n.a IS NULL OR n.b IS NOT NULL XOR n.c IN [1, 2] RETURN n
+@@@
+MATCH (n) WHERE n.name =~ 'A.*' AND n.s CONTAINS 'x' AND n.s ENDS WITH 'y' RETURN n
+@@@
+MATCH (n) WHERE n:Person:Admin RETURN n
+@@@
+MATCH (n) WHERE EXISTS { (n)-[:R]->() } RETURN n
+@@@
+MATCH (n) WHERE EXISTS { MATCH (n)-[:R]->(m) WHERE m.x > 1 RETURN m } RETURN n
+@@@
+MATCH (n) WHERE exists(n.prop) RETURN n
+@@@
+MATCH (`my var`:`My Label` {`odd key`: 1}) RETURN `my var`.`odd key`
+@@@
+WITH 1 AS x, 'a' AS y RETURN x, y
+@@@
+UNWIND $rows AS row MERGE (n:N {id: row.id}) SET n += row.props
+@@@
+MATCH (a)-[:R|S]->(b)<-[:T]-(c)--(d)<--(e) RETURN a
+@@@
+MATCH ()-[r*2..]-() RETURN r
+@@@
+MATCH (n) RETURN count(DISTINCT n.x), avg(n.y), min(n.z), max(n.z), collect(n.w)[..3]
+@@@
+CREATE (n $props)
+@@@
+MATCH (n) RETURN n // comment
+@@@
+MATCH /* block */ (n) RETURN n;
+@@@
+RETURN date.truncate('year', date()), duration.between(date(), date()), point({x: 1, y: 2})
+@@@
+RETURN toString(1), toInteger('1'), toFloat('1.5'), size('abc'), head([1]), last([1]), tail([1, 2])
+@@@
+RETURN null IS NULL, null = null, null AND false, NOT null

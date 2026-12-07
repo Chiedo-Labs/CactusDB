@@ -1,0 +1,24 @@
+[package]
+name = "cactusdb-bench"
+description = "Benchmark harness for CactusDB and comparison databases (work in progress)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+authors.workspace = true
+publish = false
+
+[dependencies]
+cactusdb-cypher = { path = "../cypher" }
+cactusdb-graph = { path = "../graph" }
+cactusdb-matrix = { path = "../matrix" }
+
+[features]
+vendored = ["cactusdb-graph/vendored"]
+system = ["cactusdb-graph/system"]
+compact = ["cactusdb-graph/compact"]
+openmp = ["cactusdb-graph/openmp"]
+
+[lints]
+workspace = true

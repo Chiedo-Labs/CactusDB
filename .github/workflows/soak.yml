@@ -1,0 +1,62 @@
+name: Soak and model checks
+
+# The long runs that are too slow for every pull request:
+#  * the isolation soak (graph/tests/isolation.rs): concurrent writers and readers for a
+#    while, with checkpoints and a restart at the end, the whole history checked for anomalies;
+#  * the loom models of the version-publish protocol (graph/src/publish.rs), which explore every
+#    interleaving of their scenarios.
+on:
+  schedule:
+    - cron: "41 2 * * *"
+  workflow_dispatch:
+    inputs:
+      soak_secs:
+        description: "Seconds the soak runs"
+        default: "600"
+  pull_request:
+    paths: ["graph/src/publish.rs", "graph/src/engine.rs", "graph/src/pins.rs", "scripts/loom.sh"]
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CACTUSDB_GRAPHBLAS_SRC: ${{ github.workspace }}/third_party/GraphBLAS
+  CACTUSDB_GRAPHBLAS_BUILD_DIR: ${{ github.workspace }}/.native-build/graphblas
+
+jobs:
+  loom:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with: { key: loom }
+      - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
+      - run: scripts/fetch-graphblas.sh
+      - uses: actions/cache@v4
+        with:
+          path: .native-build/graphblas
+          key: graphblas-compact-${{ runner.os }}-${{ hashFiles('scripts/fetch-graphblas.sh', 'sys/build.rs') }}
+      - run: scripts/loom.sh
+
+  soak:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
+      - run: scripts/fetch-graphblas.sh
+      - uses: actions/cache@v4
+        with:
+          path: .native-build/graphblas
+          key: graphblas-compact-${{ runner.os }}-${{ hashFiles('scripts/fetch-graphblas.sh', 'sys/build.rs') }}
+      - name: Soak
+        env:
+          CACTUSDB_SOAK_SECS: ${{ inputs.soak_secs || '600' }}
+        run: >
+          cargo test --release -p cactusdb-graph --features vendored,compact,openmp
+          --test isolation -- --ignored soak --nocapture

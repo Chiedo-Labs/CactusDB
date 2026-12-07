@@ -1,0 +1,27 @@
+[package]
+name = "cactusdb-cypher"
+description = "openCypher front end for CactusDB: parser, AST, pretty-printer and semantic analysis"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["cypher", "opencypher", "parser", "graph", "database"]
+categories = ["parser-implementations", "database"]
+include = ["src/**", "README.md", "../LICENSE-MIT", "../LICENSE-APACHE", "benches/**"]
+
+[lints]
+workspace = true
+
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+
+[[bench]]
+name = "parse"
+harness = false
+
+[package.metadata.docs.rs]
+all-features = true

@@ -1,0 +1,3 @@
+# TCK allow-list ratchet: scenarios that must pass.
+# Entries are only ever added by `cactusdb-tck run --update-allowlist`.
+# Removing an entry is a deliberate edit that needs review.

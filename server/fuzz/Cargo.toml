@@ -1,0 +1,36 @@
+[package]
+name = "cactusdb-server-fuzz"
+version = "0.0.0"
+edition = "2024"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+cactusdb-server = { path = ".." }
+
+# A separate workspace: fuzzing needs nightly and must not affect the main build.
+[workspace]
+
+[[bin]]
+name = "packstream"
+path = "fuzz_targets/packstream.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "message"
+path = "fuzz_targets/message.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "framing"
+path = "fuzz_targets/framing.rs"
+test = false
+doc = false
+bench = false

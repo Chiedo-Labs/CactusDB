@@ -1,0 +1,1 @@
+MATCH (n:Old) SET n:New, n.x = 1, n += {y: 2} REMOVE n:Old, n.z RETURN n

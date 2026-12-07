@@ -1,0 +1,33 @@
+[package]
+name = "cactusdb-graph"
+description = "CactusDB graph engine: storage, planner, executor, transactions"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["graph", "database", "cypher", "graphblas"]
+categories = ["database-implementations"]
+publish = false
+
+[dependencies]
+cactusdb-cypher = { path = "../cypher" }
+cactusdb-matrix = { path = "../matrix" }
+# Named time zones for `datetime(...)` (IANA database, compiled in).
+chrono = { version = "0.4", default-features = false }
+chrono-tz = { version = "0.10", default-features = false }
+
+[features]
+vendored = ["cactusdb-matrix/vendored"]
+system = ["cactusdb-matrix/system"]
+compact = ["cactusdb-matrix/compact"]
+openmp = ["cactusdb-matrix/openmp"]
+
+[lints]
+workspace = true
+
+[target.'cfg(loom)'.dev-dependencies]
+loom = "0.7"

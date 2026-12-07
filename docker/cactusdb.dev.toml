@@ -1,0 +1,25 @@
+# Configuration baked into the DEVELOPMENT image (`cactusdb/cactusdb:dev`).
+#
+#   *** NO AUTHENTICATION. NO TLS. ***
+#
+# Anyone who can reach port 7687 can read, change and delete everything. That is the point of the
+# image (`docker run --rm -p 7687:7687 cactusdb/cactusdb:dev`, then connect with no credentials)
+# and also why it is a separate, clearly labelled tag and not the default: use the default image
+# anywhere that is not your own machine. `dev_mode = true` is the single switch that lets the
+# server start in this state; the server logs a warning at start and exports `cactusdb_dev_mode 1`.
+[server]
+data_dir = "/data"
+bolt_listen = "0.0.0.0:7687"
+dev_mode = true
+
+[tls]
+mode = "disabled"
+
+[auth]
+enabled = false
+
+[graphs]
+auto_create = true
+
+[ops]
+listen = "0.0.0.0:7474"

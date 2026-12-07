@@ -1,0 +1,24 @@
+# Configuration baked into the production image (`cactusdb/cactusdb`, `cactusdb/cactusdb:X.Y.Z`).
+# Mount your own file at /etc/cactusdb/cactusdb.toml, or override single settings with
+# CACTUSDB_SECTION__KEY environment variables (docs/howto/docker.md).
+#
+# The defaults are secure and need no configuration:
+#   * TLS is required. With no certificate configured, a self-signed one is generated into
+#     /data/tls on the first start and its SHA-256 fingerprint is printed in the log.
+#   * Authentication is on. With no users yet, an `admin` user with a random password is created
+#     and the password is printed once in the log (or choose it with CACTUSDB_INITIAL_ADMIN_PASSWORD).
+#   * Graphs are created on purpose (`CREATE GRAPH`), not by naming them.
+# Use the `:dev` image for a no-authentication, no-TLS convenience mode.
+[server]
+data_dir = "/data"
+bolt_listen = "0.0.0.0:7687"
+
+[tls]
+mode = "required"
+self_signed = true
+
+[auth]
+generate_initial_admin = true
+
+[ops]
+listen = "0.0.0.0:7474"

@@ -1,0 +1,1 @@
+MATCH (a)-[:R|S]->(b)<-[:T]-(c)--(d)<--(e) RETURN a

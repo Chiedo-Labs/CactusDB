@@ -1,0 +1,1 @@
+MATCH (n) WHERE n.name =~ 'A.*' AND n.s CONTAINS 'x' AND n.s ENDS WITH 'y' RETURN n

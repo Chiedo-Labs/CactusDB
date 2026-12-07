@@ -1,0 +1,26 @@
+CactusDB
+Copyright 2026 The CactusDB contributors
+
+This product is dual-licensed under MIT OR Apache-2.0 (see LICENSE-MIT and
+LICENSE-APACHE).
+
+Third-party software
+--------------------
+
+SuiteSparse:GraphBLAS
+  Copyright (c) Timothy A. Davis and contributors
+  Licensed under the Apache License, Version 2.0
+  https://github.com/DrTimothyAldenDavis/GraphBLAS
+  Used as the sparse-matrix backend through the cactusdb-sys crate. It is
+  built from source or linked from a system installation; its source code is
+  not modified by this project. Binary distributions of CactusDB include this
+  notice because they contain compiled SuiteSparse:GraphBLAS code.
+
+openCypher Technology Compatibility Kit (TCK)
+  Licensed under the Apache License, Version 2.0
+  https://github.com/opencypher/openCypher
+  Fetched on demand by scripts/fetch-tck.sh for conformance testing; it is not
+  redistributed in this repository.
+
+Additional notices for crates.io dependencies are generated at release time
+with cargo-about.

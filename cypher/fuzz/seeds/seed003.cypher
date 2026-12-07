@@ -1,0 +1,1 @@
+MATCH p = (a)-[:KNOWS*1..3]-(b) WHERE a <> b RETURN p, length(p)

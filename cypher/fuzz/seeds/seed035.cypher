@@ -1,0 +1,1 @@
+MATCH (n) WHERE EXISTS { MATCH (n)-[:R]->(m) WHERE m.x > 1 RETURN m } RETURN n

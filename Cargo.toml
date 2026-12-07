@@ -1,0 +1,55 @@
+[workspace]
+resolver = "3"
+members = [
+    "cypher",
+    "protocol",
+    "graph",
+    "server",
+    "sys",
+    "matrix",
+    "tck",
+    "bench",
+]
+# Anything that links SuiteSparse:GraphBLAS (the engine, the server, the matrix backend, and the benchmarks)
+# is not a default member: a plain `cargo build` / `cargo test` must work without a
+# C toolchain. Build and test those with `scripts/test-native.sh`.
+default-members = [
+    "cypher",
+    "protocol",
+    "sys",
+    "tck",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/Chiedo-Labs/CactusDB"
+homepage = "https://chiedo-labs.github.io/CactusDB"
+authors = ["The CactusDB contributors"]
+
+[workspace.lints.rust]
+unsafe_code = "forbid"
+missing_debug_implementations = "warn"
+unreachable_pub = "warn"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(loom)'] }
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+dbg_macro = "warn"
+todo = "warn"
+
+[profile.release]
+debug = "line-tables-only"
+lto = "thin"
+
+# Benchmarks (and spikes) want optimized code with debug info for profiling.
+[profile.bench]
+debug = "line-tables-only"
+
+# Argon2id is deliberately slow; unoptimized it makes every logon in a debug-build test take seconds.
+[profile.dev.package.argon2]
+opt-level = 3
+[profile.dev.package.blake2]
+opt-level = 3

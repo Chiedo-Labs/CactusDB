@@ -1,0 +1,79 @@
+# Example CactusDB server configuration. Every key shown is optional; the values are the defaults
+# unless a comment says otherwise. Unknown keys are errors. Any setting can be overridden with
+# `--set section.key=value` or the environment variable CACTUSDB_SECTION__KEY (double underscore).
+
+[server]
+data_dir = "/var/lib/cactusdb"      # empty = in-memory (data is lost at exit)
+bolt_listen = "127.0.0.1:7687"      # a non-loopback address needs tls.mode = "required"
+advertised_address = ""             # shown in routing tables; empty = the connection's local address
+database_name = "cactusdb"          # the default graph: used when a request names none; always exists
+max_connections = 1000
+handshake_timeout_secs = 10
+idle_timeout_secs = 1800            # 0 = never
+message_timeout_secs = 60           # a message must finish arriving within this time
+write_timeout_secs = 60             # a client that stops reading is dropped after this
+max_message_bytes = 67108864
+shutdown_grace_secs = 30
+allow_plaintext_remote = false
+dev_mode = false                    # DEVELOPMENT ONLY: allows no auth and plain text on a remote address, and
+                                    # creates graphs on first use. The `cactusdb/cactusdb:dev` image sets it.
+
+[graphs]
+max_graphs = 64
+auto_create = false                 # create a graph when a read-write client first names it (select_graph)
+
+[tls]
+mode = "disabled"                   # "disabled", "optional" (TLS or plain on one port) or "required"
+cert_file = ""                      # PEM chain
+key_file = ""                       # PEM key
+client_auth = "none"                # "none", "optional" or "required" (mutual TLS)
+client_ca_file = ""                 # CA that signs client certificates
+min_version = "1.2"                 # "1.2" or "1.3"
+post_quantum = "prefer"             # "prefer": hybrid post-quantum key exchange first, classical fallback;
+                                    # "require": only hybrid post-quantum key exchange, TLS 1.3 only
+cipher_suites = "default"           # "aes-256-gcm": offer only AES-256-GCM
+reload_interval_secs = 30           # re-read changed files; 0 = only on SIGHUP / POST /admin/reload
+self_signed = false                 # no cert_file/key_file: generate a self-signed certificate into <data_dir>/tls
+                                    # and log its SHA-256 fingerprint (the container image turns this on)
+self_signed_names = []              # extra DNS names or IPs in it; localhost, 127.0.0.1 and ::1 are always there
+self_signed_algorithm = "ecdsa-p256"  # "ml-dsa-65" or "ml-dsa-87": a post-quantum certificate (clients need ML-DSA support)
+
+[auth]
+enabled = true                      # false is only allowed on a loopback address
+users_file = ""                     # empty = <data_dir>/users.json
+max_failed_attempts = 5
+lockout_secs = 60
+max_concurrent_hashes = 4
+generate_initial_admin = false      # first start, no users: create `admin` with a random password printed once
+                                    # in the log (or use CACTUSDB_INITIAL_ADMIN_PASSWORD; the container image turns this on)
+
+[limits]
+query_timeout_secs = 0              # 0 = none; a client tx_timeout can only lower it
+query_memory_limit_mb = 1024        # 0 = none
+max_transaction_secs = 600
+max_open_results = 64
+
+[engine]
+fsync = "always"                    # "always", "interval" or "never"
+max_queued_writers = 64
+write_acquire_timeout_secs = 30
+tx_idle_timeout_secs = 60
+tx_max_duration_secs = 600
+wal_segment_bytes = 67108864
+checkpoint_wal_bytes = 268435456    # 0 = never checkpoint automatically
+delta_merge_threshold = 10000
+delta_merge_ratio = 0.05
+delta_merge_max = 30000
+read_snapshot_max_age_secs = 3600   # kill a read transaction older than this (it pins memory while writers commit); 0 = never
+read_snapshot_max_lag = 0           # kill one this many commits behind the newest version; 0 = never
+group_commit_delay_us = 0           # a writer that fsyncs waits this long for queued writers to join it; 0 = never
+group_commit_min_queued = 1         # writers that must be queued for the delay to apply
+
+[ops]
+listen = "127.0.0.1:7474"           # /healthz /readyz /metrics /admin/*; empty = disabled
+metrics = true
+
+[log]
+level = "info"                      # or a filter such as "cactusdb_server=debug,warn"; RUST_LOG wins
+format = "text"                     # "text" or "json"
+slow_query_ms = 1000                # 0 = off

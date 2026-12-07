@@ -1,0 +1,13 @@
+[book]
+title = "CactusDB"
+authors = ["The CactusDB contributors"]
+description = "User and client-developer guide for CactusDB, an openCypher graph database in Rust"
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+
+[output.html]
+git-repository-url = "https://github.com/Chiedo-Labs/CactusDB"
+edit-url-template = "https://github.com/Chiedo-Labs/CactusDB/edit/main/book/{path}"

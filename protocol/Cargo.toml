@@ -1,0 +1,19 @@
+[package]
+name = "cactusdb-protocol"
+description = "The Bolt wire protocol as used by CactusDB: PackStream, framing, handshake, messages and status codes (no I/O, no engine)"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["bolt", "packstream", "protocol", "graph", "cypher"]
+categories = ["network-programming", "database"]
+publish = false
+
+[dependencies]
+
+[lints]
+workspace = true

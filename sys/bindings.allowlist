@@ -1,0 +1,117 @@
+# The part of the SuiteSparse:GraphBLAS C API that cactusdb-sys declares.
+#
+# `tools/regen-graphblas-bindings` generates sys/src/bindings.rs from exactly these names, taken
+# from the pinned Include/GraphBLAS.h (hash in sys/graphblas-header.sha256). To use another function:
+# add a line, run scripts/regen-graphblas-bindings.sh, commit both files. The tool fails if a name
+# listed here is not in the header.
+#
+#   fn   NAME   a function
+#   var  NAME   a global variable or a numeric #define
+#   type NAME   a typedef, a struct, or an enum (an enum brings all its constants)
+
+# ---- types ----
+# `GrB_Info` is the status code of every call; `GrB_SUCCESS` is 0 and errors are negative.
+type GrB_Index
+type GrB_Info
+# the enums whose constants the Rust side uses
+type GrB_Mode           # GrB_NONBLOCKING, GrB_BLOCKING
+type GrB_WaitMode       # GrB_COMPLETE, GrB_MATERIALIZE
+type GxB_Option_Field   # GxB_NTHREADS, GxB_LIBRARY_VERSION, ...
+# opaque handles
+type GrB_Type
+type GrB_Matrix
+type GrB_Vector
+type GrB_Semiring
+type GrB_BinaryOp
+type GrB_UnaryOp
+type GrB_Descriptor
+type GxB_Context
+# a user-defined unary operator: `z = f(x)` through pointers
+type GxB_unary_function
+
+# `#define GxB_NTHREADS 7086`: field id of the maximum thread count (global option and Context option)
+var GxB_NTHREADS
+
+# ---- version of the header, to compare with the library at run time (see sys/src/lib.rs) ----
+var GxB_IMPLEMENTATION_MAJOR
+var GxB_IMPLEMENTATION_MINOR
+var GxB_IMPLEMENTATION_SUB
+
+# ---- functions ----
+
+fn GrB_init
+fn GrB_finalize
+fn GxB_Global_Option_set_INT32
+fn GxB_Global_Option_get_INT32
+fn GxB_Context_new
+fn GxB_Context_set_INT32
+fn GxB_Context_engage
+fn GxB_Context_disengage
+fn GxB_Context_free
+fn GrB_Matrix_new
+fn GrB_Matrix_free
+fn GrB_Matrix_build_BOOL
+fn GrB_Matrix_nvals
+fn GrB_Matrix_wait
+fn GrB_Matrix_nrows
+fn GrB_Matrix_ncols
+fn GrB_Matrix_resize
+fn GrB_Matrix_clear
+fn GrB_Matrix_dup
+fn GrB_Matrix_removeElement
+fn GrB_Matrix_serializeSize
+fn GrB_Matrix_serialize
+fn GrB_Matrix_deserialize
+fn GrB_Matrix_build_UINT64
+fn GrB_Matrix_setElement_UINT64
+fn GrB_Matrix_setElement_BOOL
+fn GrB_Matrix_extractElement_UINT64
+fn GrB_Matrix_extractTuples_UINT64
+fn GrB_Matrix_extractTuples_BOOL
+fn GrB_Vector_new
+fn GrB_Vector_free
+fn GrB_Vector_clear
+fn GrB_Vector_size
+fn GrB_Vector_nvals
+fn GrB_Vector_wait
+fn GrB_Vector_resize
+fn GrB_Vector_setElement_UINT64
+fn GrB_Vector_extractTuples_UINT64
+fn GrB_Vector_extractTuples_BOOL
+fn GrB_Vector_setElement_BOOL
+fn GrB_Vector_setElement_INT64
+fn GrB_Vector_extractElement_BOOL
+fn GrB_Vector_extractElement_INT64
+fn GrB_Vector_build_INT64
+fn GrB_vxm
+fn GrB_mxm
+fn GrB_Vector_apply
+fn GrB_Vector_assign_BOOL
+fn GrB_UnaryOp_new
+fn GrB_UnaryOp_free
+
+# the library's version, read at run time
+fn GxB_Global_Option_get
+
+
+# ---- built-in objects (global variables of the library) ----
+# These are written once, when the library is loaded, and never again; the safe wrapper
+# (cactusdb-matrix) reads them after GrB_init.
+
+var GrB_BOOL
+var GrB_INT64
+var GrB_FP64
+var GrB_UINT64
+var GrB_LOR
+var GrB_SECOND_UINT64
+var GxB_ANY_SECOND_UINT64
+var GxB_ANY_FIRST_UINT64
+var GxB_ANY_PAIR_BOOL
+var GrB_AINV_INT64
+var GrB_ALL
+var GrB_LOR_LAND_SEMIRING_BOOL
+var GrB_PLUS_TIMES_SEMIRING_INT64
+var GrB_DESC_RSC
+var GrB_DESC_S
+
+# `GrB_ALL` is the "all indices" marker.

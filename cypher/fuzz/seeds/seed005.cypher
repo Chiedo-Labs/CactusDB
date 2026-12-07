@@ -1,0 +1,1 @@
+OPTIONAL MATCH (n)-[r]->() RETURN n, count(r) AS degree

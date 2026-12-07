@@ -1,0 +1,1 @@
+WITH 1 AS x, 'a' AS y RETURN x, y

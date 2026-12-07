@@ -1,0 +1,1 @@
+MATCH (a:Person)-[r:KNOWS {since: 2020}]->(b:Person) WHERE a.age > 30 AND b.name STARTS WITH 'A' RETURN a.name, r.since, b.name ORDER BY a.name DESC, b.name SKIP 5 LIMIT 10

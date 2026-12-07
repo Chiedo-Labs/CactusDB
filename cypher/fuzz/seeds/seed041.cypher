@@ -1,0 +1,1 @@
+MATCH ()-[r*2..]-() RETURN r

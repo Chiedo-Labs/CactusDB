@@ -1,0 +1,1 @@
+MATCH (n:Person {name: 'Alice', age: 30}) RETURN n.name, n.age

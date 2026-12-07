@@ -1,0 +1,32 @@
+# Changelog
+
+All notable changes to CactusDB are documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-07
+
+### Added
+
+- Initial public release of CactusDB.
+- Rust-based graph database server.
+- Cypher query language support.
+- Sparse-matrix-based graph processing engine.
+- Production and development Docker image profiles.
+- Docker images published for Linux AMD64 and ARM64.
+- TLS and authentication support in the production server configuration.
+- Initial project documentation, including the user guide and Rust API documentation.
+- Initial Rust crate publication: `cactusdb-cypher`.
+
+### Security
+
+- Production Docker configuration enables TLS and authentication by default.
+- Initial administrator credentials are generated during first-time initialization.
+
+---
+
+[Unreleased]: https://github.com/Chiedo-Labs/CactusDB/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/Chiedo-Labs/CactusDB/releases/tag/v0.1.0

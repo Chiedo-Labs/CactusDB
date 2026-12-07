@@ -1,0 +1,1 @@
+CREATE (a:Person {name: 'A'})-[:KNOWS {w: 1.5}]->(b:Person {name: 'B'}) RETURN a, b

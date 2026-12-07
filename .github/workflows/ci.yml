@@ -1,0 +1,175 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+env:
+  CARGO_TERM_COLOR: always
+  RUSTFLAGS: "-D warnings"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  fmt:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+      # the bindings generator is outside the workspace
+      - run: cargo fmt --manifest-path tools/regen-graphblas-bindings/Cargo.toml -- --check
+
+  test:
+    name: clippy and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]   # Windows is deferred
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - uses: Swatinem/rust-cache@v2
+      # Native spikes link GraphBLAS and are excluded from default-members; clippy still type-checks them.
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      # The matrix backend, the engine, and the benchmarks link GraphBLAS; the `native` job tests them.
+      - run: >
+          cargo test --workspace
+          --exclude cactusdb-server --exclude cactusdb-matrix --exclude cactusdb-graph --exclude cactusdb-bench
+
+  native:
+    name: engine, matrix and bench (GraphBLAS, ${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    env:
+      CACTUSDB_GRAPHBLAS_SRC: ${{ github.workspace }}/third_party/GraphBLAS
+      CACTUSDB_GRAPHBLAS_BUILD_DIR: ${{ github.workspace }}/.native-build/graphblas
+      CACTUSDB_OMP_LIB_DIR: /opt/homebrew/opt/libomp/lib
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install OpenMP (macOS)
+        if: runner.os == 'macOS'
+        run: brew install libomp
+      - run: scripts/fetch-graphblas.sh
+      # The cache key holds the pinned commit (in the fetch script) and the build script.
+      - uses: actions/cache@v4
+        with:
+          path: .native-build/graphblas
+          key: graphblas-compact-${{ runner.os }}-${{ hashFiles('scripts/fetch-graphblas.sh', 'sys/build.rs') }}
+      - name: Check that the vendored GraphBLAS header matches the bindings
+        run: scripts/check-graphblas-header.sh
+      # The generated FFI declarations (sys/src/bindings.rs) must be what bindgen produces from the
+      # pinned header and the allowlist. Needs libclang; Linux only.
+      - name: Check that the generated bindings are up to date
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get install -y --no-install-recommends libclang-dev
+          scripts/regen-graphblas-bindings.sh --check
+      # Compact kernels keep the cold build short; correctness does not depend on kernel speed.
+      - name: Test the matrix backend, the engine and the benchmark harness
+        run: RUN_BENCH_SMOKE=1 BENCH_ARGS="--json bench-micro.json" scripts/test-native.sh
+      - name: Run the traversal and write-path benchmarks (smoke) and the engine TCK ratchet
+        if: runner.os == 'Linux'
+        run: |
+          scripts/fetch-tck.sh
+          cargo run -q --release -p cactusdb-bench --features vendored,compact -- traversal --smoke --json bench-traversal.json
+          cargo run -q --release -p cactusdb-bench --features vendored,compact -- write-path --smoke --json bench-write-path.json
+          cargo run -q --release -p cactusdb-bench --features vendored,compact -- optimizer --smoke --json bench-optimizer.json
+          cargo run -q --release -p cactusdb-bench --features vendored,compact -- concurrency --smoke --json bench-concurrency.json
+          CACTUSDB_OPENMP=0 scripts/tck-engine.sh
+      # The optimizer benchmarks gate on ratios (optimized vs naive, same machine, same run), which
+      # are stable on shared runners; a failure means a plan got worse. Absolute times are archived
+      # below and never gate.
+      - name: Check the optimizer benchmark ratios
+        if: runner.os == 'Linux'
+        run: |
+          status=0
+          python3 scripts/bench-check.py bench-optimizer.json > bench-optimizer.md || status=$?
+          cat bench-optimizer.md >> "$GITHUB_STEP_SUMMARY"
+          exit $status
+      - name: Summarize benchmark results
+        if: runner.os == 'Linux'
+        run: python3 scripts/bench-summary.py bench-micro.json >> "$GITHUB_STEP_SUMMARY"
+      # Archived per commit so the trend can be inspected. Shared runners are noisy and the build is
+      # compact, so there is deliberately no pass/fail threshold on absolute timings (the optimizer
+      # ratios above are the exception); correctness of every
+      # workload is enforced because the harness exits non-zero when a result differs from the reference.
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Linux'
+        with:
+          name: bench-micro-${{ github.sha }}
+          path: |
+            bench-micro.json
+            bench-traversal.json
+            bench-write-path.json
+            bench-optimizer.json
+            bench-concurrency.json
+
+  # The minimum supported Rust version: the published crates must build on
+  # exactly the `rust-version` of the workspace. `check` does not link, so no GraphBLAS is needed.
+  msrv:
+    name: MSRV (Rust 1.92)
+    runs-on: ubuntu-latest
+    env:
+      # rust-toolchain.toml says `stable`; this overrides it for every step of the job
+      RUSTUP_TOOLCHAIN: "1.92"
+    steps:
+      - uses: actions/checkout@v4
+      - name: The job and Cargo.toml agree on the MSRV
+        run: grep -q '^rust-version = "1.92"' Cargo.toml
+      - uses: dtolnay/rust-toolchain@1.92
+      - uses: Swatinem/rust-cache@v2
+        with: { key: msrv }
+      - run: >
+          cargo check --locked --all-targets
+          -p cactusdb-protocol -p cactusdb-cypher -p cactusdb-matrix -p cactusdb-sys
+          -p cactusdb-graph -p cactusdb-server -p cactusdb-bench
+
+  cypher-bench:
+    name: Cypher front-end benchmarks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/fetch-tck.sh
+      - run: cargo run -q -p cactusdb-tck -- export-corpus /tmp/tck-corpus
+      # Parsing, analysis and printing throughput on small, medium and large queries. Shared
+      # runners are noisy, so like the engine micro-benchmarks there is no timing threshold yet;
+      # the numbers are archived per commit for trend inspection.
+      - run: CACTUSDB_BENCH_CORPUS=/tmp/tck-corpus cargo bench -p cactusdb-cypher --bench parse -- --json | tee bench-cypher.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bench-cypher-${{ github.sha }}
+          path: bench-cypher.json
+
+  tck:
+    name: openCypher TCK ratchet
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: scripts/fetch-tck.sh
+      - name: Run the TCK against the engine and enforce the allow-list
+        run: cargo run -p cactusdb-tck -- run
+      # Every TCK query parses and round-trips through the printer, and every
+      # scenario that expects a compile-time error gets exactly that error class.
+      - name: Check the Cypher front end against every TCK query and compile-time error
+        run: cargo run -p cactusdb-tck -- frontend
