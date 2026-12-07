@@ -33,7 +33,7 @@ rustls-pki-types = { version = "1", features = ["std"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 signal-hook = "0.3"
-toml = "0.9"
+toml = "1.2"
 rpassword = "7"
 aws-lc-rs = "1"
 # Generates the self-signed certificate of a zero-configuration start (`tls.self_signed`).
