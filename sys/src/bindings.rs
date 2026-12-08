@@ -3,7 +3,7 @@
 //
 // source:    SuiteSparse:GraphBLAS commit 6354c96afd60aea20aa2d803f5ba0673079180fb
 // header:    Include/GraphBLAS.h, sha256 07a797ccfc1b30effe4cc3252a872327e54abf92de5fbcb5be2d7e324a16b676
-// allowlist: sys/bindings.allowlist, sha256 486a6861b22d4d183d54315a25321d2d9e0a32b1a8cc399a31f06a7f4fd41c89
+// allowlist: sys/bindings.allowlist, sha256 b2ad30142b8f3ba7bdb0c41a907cff2c7352504002beaba9d48526740c3a110a
 // bindgen:   0.73.2
 // libclang: Ubuntu clang version 18.1.3 (1ubuntu1)
 // options:   enums as constants, ctypes prefix ::std::ffi, Rust 1.92, edition 2024

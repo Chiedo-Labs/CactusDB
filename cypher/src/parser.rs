@@ -10,7 +10,7 @@ use crate::error::{ErrorClass, ParseError, Span, suggest};
 use crate::lexer::{Tok, Token, lex};
 
 /// Maximum syntactic nesting (parentheses, lists, calls, subqueries, prefix operators). A
-/// stack budget (768 KiB) applies on top, so unoptimized builds with large frames stop
+/// stack budget applies on top, so unoptimized builds with large frames stop
 /// earlier instead of overflowing.
 pub const MAX_NESTING: usize = 64;
 /// Maximum depth of a finished expression tree (long left-associative chains count).
@@ -19,6 +19,11 @@ pub const MAX_EXPR_DEPTH: usize = 600;
 /// trees without recursion, so they are capped while parsing rather than after.
 const MAX_CHAIN: usize = 500;
 /// Bytes of stack the parser may use for recursion before reporting "nested too deeply".
+/// Unoptimized builds have much larger frames, so they get a larger budget; it must still
+/// fit well inside a 2 MiB thread stack (Bolt connection threads, test threads).
+#[cfg(debug_assertions)]
+const PARSER_STACK_BUDGET: usize = 1280 * 1024; // 1.25 MiB
+#[cfg(not(debug_assertions))]
 const PARSER_STACK_BUDGET: usize = 768 * 1024;
 
 /// Parses a statement: a query, a `UNION` of queries, or a standalone `CALL`.
