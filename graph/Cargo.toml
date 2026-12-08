@@ -11,7 +11,6 @@ authors.workspace = true
 readme = "README.md"
 keywords = ["graph", "database", "cypher", "graphblas"]
 categories = ["database-implementations"]
-publish = false
 
 [dependencies]
 cactusdb-cypher = { path = "../cypher" }
