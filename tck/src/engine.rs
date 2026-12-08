@@ -547,7 +547,7 @@ impl CactusEngine {
     }
 
     fn run_scenario(&self, sc: &Scenario) -> Outcome {
-        let mut db = match Database::open_in_memory() {
+        let db = match Database::open_in_memory() {
             Ok(d) => d,
             Err(e) => return Outcome::Fail(format!("open: {e}")),
         };
