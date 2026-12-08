@@ -54,7 +54,6 @@ pub struct Env {
 
 const POLL: Duration = Duration::from_millis(250);
 const FLUSH_AT: usize = 256 * 1024;
-// const SERVER_AGENT: &str = concat!("CactusDB/", env!("CARGO_PKG_VERSION"));
 const SERVER_AGENT: &str = concat!(
     "Neo4j/5.26.0 compatible graph database server - CactusDB/",
     env!("CARGO_PKG_VERSION")
