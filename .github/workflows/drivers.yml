@@ -13,10 +13,17 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      CACTUSDB_GRAPHBLAS_SRC: ${{ github.workspace }}/third_party/GraphBLAS
+      CACTUSDB_GRAPHBLAS_BUILD_DIR: ${{ github.workspace }}/.native-build/graphblas
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
+      - uses: actions/cache@v4
+        with:
+          path: .native-build/graphblas
+          key: graphblas-${{ runner.os }}-compact-openmp-${{ hashFiles('scripts/fetch-graphblas.sh', 'sys/build.rs') }}
       - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
       - run: scripts/fetch-graphblas.sh
       - run: cargo build --locked -p cactusdb-server --features vendored,compact,openmp
