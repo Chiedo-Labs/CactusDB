@@ -189,7 +189,7 @@ dependencies = [
 
 [[package]]
 name = "cactusdb-bench"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cactusdb-cypher",
  "cactusdb-graph",
@@ -198,14 +198,14 @@ dependencies = [
 
 [[package]]
 name = "cactusdb-cypher"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "proptest",
 ]
 
 [[package]]
 name = "cactusdb-graph"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cactusdb-cypher",
  "cactusdb-matrix",
@@ -216,18 +216,18 @@ dependencies = [
 
 [[package]]
 name = "cactusdb-matrix"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cactusdb-sys",
 ]
 
 [[package]]
 name = "cactusdb-protocol"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cactusdb-server"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "argon2",
  "aws-lc-rs",
@@ -249,11 +249,11 @@ dependencies = [
 
 [[package]]
 name = "cactusdb-sys"
-version = "0.1.0"
+version = "0.1.1"
 
 [[package]]
 name = "cactusdb-tck"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "cactusdb-cypher",
  "cactusdb-graph",

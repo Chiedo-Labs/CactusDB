@@ -9,7 +9,7 @@ ARG RUST_VERSION=1.100.1
 # own stage, and the only files it copies in are the two scripts below, so Docker reuses this layer
 # until the pinned GraphBLAS commit or the build flags change: editing Rust code never recompiles it.
 # (`scripts/build-graphblas.sh` uses the same CMake flags as `sys/build.rs`; a test keeps them equal.)
-FROM rust:${RUST_VERSION}-bookworm AS graphblas
+FROM rust:${RUST_VERSION}-trixie AS graphblas
 RUN apt-get update \
  && apt-get install -y --no-install-recommends cmake clang libgomp1 \
  && rm -rf /var/lib/apt/lists/*
@@ -23,7 +23,7 @@ RUN scripts/build-graphblas.sh /src/third_party/GraphBLAS /opt/graphblas \
  && grep -qx 'openmp: on' /opt/graphblas/cactusdb-graphblas-build.txt
 
 # --- Stage 2: the server ---------------------------------------------------------------------
-FROM rust:${RUST_VERSION}-bookworm AS build
+FROM rust:${RUST_VERSION}-trixie AS build
 RUN apt-get update \
  && apt-get install -y --no-install-recommends clang libgomp1 \
  && rm -rf /var/lib/apt/lists/*
@@ -49,7 +49,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
  && grep -qx 'openmp: on' /out/build-info.txt
 
 # The operating system layer shared by both profiles: the binary, a non-root user, /data.
-FROM debian:bookworm-slim AS base
+FROM debian:trixie-slim AS base
 RUN apt-get update \
  && apt-get install -y --no-install-recommends libgomp1 ca-certificates \
  && rm -rf /var/lib/apt/lists/* \

@@ -23,7 +23,7 @@ jobs:
           - { os: ubuntu-latest, target: x86_64-unknown-linux-gnu }
           - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu }
           - { os: macos-14, target: aarch64-apple-darwin }
-          - { os: macos-13, target: x86_64-apple-darwin }
+          - { os: macos-15-intel, target: x86_64-apple-darwin }
     env:
       # sys/build.rs builds GraphBLAS from this checkout (see scripts/fetch-graphblas.sh)
       CACTUSDB_GRAPHBLAS_SRC: ${{ github.workspace }}/third_party/GraphBLAS
