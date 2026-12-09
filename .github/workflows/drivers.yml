@@ -27,7 +27,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
       - run: scripts/fetch-graphblas.sh
       - run: cargo build --locked -p cactusdb-server --features vendored,compact,openmp
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: cactusdb-debug
           path: target/debug/cactusdb
