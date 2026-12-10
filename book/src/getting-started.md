@@ -1,6 +1,97 @@
 # Getting started
 
-> Status: **a server and a Rust library.** The `cactusdb` binary serves Bolt (see [Connecting with Bolt drivers](bolt.md), [Security](security.md) and [Operations](operations.md)); the engine can be embedded from Rust. Release packaging (binaries, container image) is built by CI when a version is tagged; you can also build from source with `scripts/fetch-graphblas.sh` and `cargo build --release -p cactusdb-server --features vendored,compact,openmp`.
+## Quick start
+
+To quickly try out CactusDB, launch an instance of the development server using docker (no password required):
+
+```bash
+docker run --rm -p 7687:7687 cactuzdb/cactusdb:dev
+```
+
+### Run a Python example
+
+Install the [Neo4j Bolt driver](https://neo4j.com/docs/api/python-driver/current/) for Python:
+
+```bash
+pip install neo4j
+```
+
+Then the code (note: this is same [example](https://neo4j.com/docs/api/python-driver/current/#quick-example) from the Python driver's docs):
+
+```python
+from neo4j import GraphDatabase, RoutingControl
+
+
+URI = "bolt://localhost:7687"  # or "neo4j://localhost:7687"
+
+
+def add_friend(driver, name, friend_name):
+    driver.execute_query(
+        "MERGE (a:Person {name: $name}) "
+        "MERGE (friend:Person {name: $friend_name}) "
+        "MERGE (a)-[:KNOWS]->(friend)",
+        name=name, friend_name=friend_name, database_="cactusdb",
+    )
+
+
+def print_friends(driver, name):
+    records, _, _ = driver.execute_query(
+        "MATCH (a:Person)-[:KNOWS]->(friend) WHERE a.name = $name "
+        "RETURN friend.name ORDER BY friend.name",
+        name=name, database_="cactusdb", routing_=RoutingControl.READ,
+    )
+    for record in records:
+        print(record["friend.name"])
+
+
+with GraphDatabase.driver(URI) as driver:
+    add_friend(driver, "Arthur", "Guinevere")
+    add_friend(driver, "Arthur", "Lancelot")
+    add_friend(driver, "Arthur", "Merlin")
+    print_friends(driver, "Arthur")
+```
+
+When you run the example code above you get the following (assuming you are using `uv`):
+
+```bash
+$ uv run main.py
+Guinevere
+Lancelot
+Merlin
+```
+
+## The Rust client library
+
+To use the official [Rust client library](https://github.com/Chiedo-Labs/cactusdb-rs), first install it using:
+
+```bash
+cargo add cactusdb
+```
+
+With the CactusDB server running, you can connect to it using this example:
+
+```rust
+use cactusdb::Client;
+
+fn main() -> Result<(), cactusdb::Error> {
+    let client = Client::connect("cactus://127.0.0.1:7687")?;
+    let graph = client.select_graph("social");
+
+    graph
+        .query("CREATE (:Person {name: $name, born: $born})")
+        .param("name", "Ada")
+        .param("born", 1815)
+        .run()?;
+
+    for row in graph.ro_query("MATCH (p:Person) RETURN p.name AS name").execute()? {
+        let name: String = row?.get("name")?;
+        println!("{name}");
+    }
+    Ok(())
+}
+```
+
+For more about the Rust client library, check its published [crate](https://crates.io/crates/cactusdb) and [docs](https://docs.rs/cactusdb/0.1.2/cactusdb/).
 
 ## Embedded use
 
@@ -24,8 +115,4 @@ for row in &result {
 }
 ```
 
-The [Cypher support](cypher-support.md) page lists what the query subset covers. Everything is in memory and single-threaded, and nothing is saved to disk.
-
-## Bolt prototype
-
-What you can also do is run the Bolt prototype and connect to it with a real driver (see [Connecting with Bolt drivers](bolt.md)).
+The [Cypher support](cypher-support.md) page lists what the query subset covers.
