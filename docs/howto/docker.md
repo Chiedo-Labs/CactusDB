@@ -37,7 +37,7 @@ a self-signed server.)
 
 ## Connecting from Rust
 
-Start with the development image, which needs no password and no certificate settings:
+Start with the development server, which needs no password and no certificate settings:
 
 ```bash
 docker run --rm -p 7687:7687 cactuzdb/cactusdb:dev
@@ -59,7 +59,7 @@ let graph = client.select_graph("social");   // created on first use in the dev 
 graph.query("CREATE (:Person {name: $name})").param("name", "Ada").execute()?;
 ```
 
-Then move to the production image (`cactuzdb/cactusdb`, TLS and authentication on). The client
+Then move to the production server (`cactuzdb/cactusdb`, TLS and authentication on). The client
 needs the password from the log and one of the two ways to trust the generated certificate:
 
 | Connection string | Trusts |
@@ -140,7 +140,7 @@ one at `/etc/cactusdb/cactusdb.toml` (see `config/cactusdb.example.toml`). For o
 generated certificate (a service name in a compose file, say), use a config file with
 `tls.self_signed_names = ["db.internal"]`.
 
-## The development image
+## The development server image
 
 ```bash
 docker run --rm -p 7687:7687 cactuzdb/cactusdb:dev

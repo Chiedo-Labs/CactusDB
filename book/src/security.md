@@ -89,7 +89,7 @@ Passwords are stored as Argon2id hashes in `users.json` (mode 0600). Five failed
 lock that name for a minute (`auth.max_failed_attempts`, `auth.lockout_secs`). The last administrator
 cannot be removed or demoted. A running server notices changes to the file within a few seconds.
 
-Roles are deliberately coarse in this release. There are no per-label or per-property privileges and
+Roles are deliberately coarse in this early release. There are no per-label or per-property privileges and
 no external identity providers.
 
 ## What is not protected

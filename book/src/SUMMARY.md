@@ -10,5 +10,3 @@
 - [Indexes, constraints and query plans](indexes-and-plans.md)
 - [Parsing and checking Cypher from Rust](cypher-frontend.md)
 - [Transactions and durability](transactions.md)
-- [Concepts](concepts.md)
-- [Contributing](contributing.md)

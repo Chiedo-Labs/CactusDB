@@ -30,12 +30,8 @@ when TLS is on. `neo4j://` also works: the server answers routing requests with 
 
 ## The Rust client library
 
-Rust programs can use CactusDB's own client, the crate `cactusdb` (`cargo add cactusdb`; its own
-repository, `cactusdb-rs`). It speaks Bolt 5.4 to 5.8 directly, has a blocking API and, with
-`--features tokio`, an async one, and takes the same connection strings as the shell
-(`cactus://`, `cactus+ssc://`, `cactus+s://...?fingerprint=...`; the `bolt` and `neo4j` spellings
-work too).
-The Neo4j drivers themselves do not accept the `cactus://` scheme; with them use `bolt://`,
+Rust programs can use CactusDB's own client, the [cactusdb](https://crates.io/crates/cactusdb) crate (`cargo add cactusdb`). It speaks Bolt 5.4 to 5.8 directly, has a blocking API and, with `--features tokio`, an async one, and takes the same connection strings as the shell (`cactus://`, `cactus+ssc://`, `cactus+s://...?fingerprint=...`; the `bolt` and `neo4j` spellings
+work too). The Neo4j drivers themselves do not accept the `cactus://` scheme; with them use `bolt://`,
 `bolt+s://` or `bolt+ssc://`.
 
 For the container images: `cactus://localhost:7687` for `cactusdb/cactusdb:dev`; for the default
@@ -46,7 +42,7 @@ with the user name and the logged password given to the client.
 
 | Release | Bolt versions |
 |---|---|
-| v0.1.0 (planned release) | 5.4 to 5.8 |
+| v0.1.x (released) | 5.4 to 5.8 |
 | later releases (planned) | adds 6.0 (native vector type) |
 
 Drivers negotiate the highest version both sides support, so you normally do nothing. Bolt 4.x and earlier are not supported.
@@ -59,7 +55,7 @@ autocommit queries, managed and explicit transactions, streaming with small fetc
 relationships, paths, dates, date-times (with offsets and named zones), durations, points, 64-bit
 integers, concurrent use of a connection pool, error classification, and role enforcement. The
 **Java** and **Go** drivers have checks in `server/tests/drivers/`, run by continuous integration.
-**Rust** will be tested using the client library.
+**Rust** can be tested using the client library.
 
 ## What is supported, and what is not
 

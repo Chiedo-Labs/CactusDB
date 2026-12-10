@@ -1,6 +1,6 @@
 # Cypher support
 
-> Status: **the front end covers all of openCypher 9 and the embedded engine executes nearly all of it, reads and writes: `CREATE`, `MERGE`, `SET`, `REMOVE`, `DELETE`, `DETACH DELETE`.** `CALL` procedures and `EXISTS { }` subqueries are not executed yet.
+> Status: **the front end covers all of openCypher 9 and the embedded engine executes nearly all of it, reads and writes: `CREATE`, `MERGE`, `SET`, `REMOVE`, `DELETE`, `DETACH DELETE`.**
 
 CactusDB *targets* the openCypher specification and measures itself against the openCypher Technology Compatibility Kit (TCK).
 
