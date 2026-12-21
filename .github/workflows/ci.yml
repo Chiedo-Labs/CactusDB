@@ -46,7 +46,7 @@ jobs:
       # The matrix backend, the engine, and the benchmarks link GraphBLAS; the `native` job tests them.
       - run: >
           cargo test --workspace
-          --exclude cactusdb-server --exclude cactusdb-matrix --exclude cactusdb-graph --exclude cactusdb-bench
+          --exclude cactusdb-server --exclude cactusdb-cli --exclude cactusdb-matrix --exclude cactusdb-graph --exclude cactusdb-bench
 
   native:
     name: engine, matrix and bench (GraphBLAS, ${{ matrix.os }})
