@@ -40,7 +40,7 @@ RUN rm -f rust-toolchain.toml
 RUN --mount=type=cache,target=/usr/local/cargo/registry,sharing=locked \
     --mount=type=cache,target=/usr/local/cargo/git,sharing=locked \
     --mount=type=cache,target=/src/target \
-    cargo build --release --locked -p cactusdb-server --features vendored,openmp \
+    cargo build --release --locked -p cactusdb-cli --features vendored,openmp \
  && mkdir -p /out \
  && cp target/release/cactusdb /out/cactusdb \
  && strip /out/cactusdb \

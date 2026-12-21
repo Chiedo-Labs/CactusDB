@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-21
+
+### Changed
+
+- **The `cactusdb` command moved to a new crate, `cactusdb-cli`**.
+- The binary is still called `cactusdb`; the image, the release archives and every command are unchanged.
+- **Build with `-p cactusdb-cli`** (was `-p cactusdb-server`).
+- The shell's connection-string test now starts a real `cactusdb serve` process.
+
 ## [0.1.1] - 2026-12-08
 
 ### Fixed

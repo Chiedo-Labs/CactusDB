@@ -175,31 +175,6 @@ fn a_self_signed_server_is_encrypted_and_clients_pin_its_fingerprint() {
     h.shutdown();
 }
 
-fn shell(args: &[&str], stdin: &str) -> (bool, String, String) {
-    use std::io::Write;
-    use std::process::{Command, Stdio};
-    let mut child = Command::new(env!("CARGO_BIN_EXE_cactusdb"))
-        .arg("shell")
-        .args(args)
-        .stdin(Stdio::piped())
-        .stdout(Stdio::piped())
-        .stderr(Stdio::piped())
-        .spawn()
-        .unwrap();
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(stdin.as_bytes())
-        .unwrap();
-    let out = child.wait_with_output().unwrap();
-    (
-        out.status.success(),
-        String::from_utf8_lossy(&out.stdout).into_owned(),
-        String::from_utf8_lossy(&out.stderr).into_owned(),
-    )
-}
-
 /// The strictest post-quantum TLS profile end to end: an ML-DSA certificate generated at start, a
 /// post-quantum key exchange required, AES-256-GCM only; a client pins the certificate's
 /// fingerprint, logs on and runs a query.
@@ -247,46 +222,6 @@ fn a_post_quantum_profile_serves_logon_over_an_ml_dsa_certificate() {
     // a wrong password is still an authentication failure over this channel
     assert!(connect(TlsTrust::Fingerprint(fp), (RW.0, "wrong-password")).is_err());
     h.shutdown();
-}
-
-#[test]
-fn the_shell_connects_with_a_cactus_connection_string() {
-    let s = start_server(|c| c.graphs.auto_create = true);
-    let port = s.addr.port();
-    // user, password and graph travel in the string; `cactus://` is plain Bolt, like `bolt://`
-    let uri = format!("cactus://{}:{}@127.0.0.1:{port}/from-uri", RW.0, RW.1);
-    let (ok, _, err) = shell(&["--uri", &uri], "CREATE (:A);\n");
-    assert!(ok, "{err}");
-    // the graph in the string is where the data went: the same string reads it back
-    let (ok, out, err) = shell(&["--uri", &uri], "MATCH (n:A) RETURN count(n) AS c;\n");
-    assert!(ok && out.contains("| 1 "), "{out}{err}");
-    // and the default graph does not have it (`-g` overrides the graph in the string)
-    let (ok, out, err) = shell(
-        &["--uri", &uri, "-g", "cactusdb"],
-        "MATCH (n:A) RETURN count(n) AS c;\n",
-    );
-    assert!(ok && out.contains("| 0 "), "{out}{err}");
-    // the old spellings still work, and a bare host:port still means bolt://
-    for u in [
-        format!("bolt://127.0.0.1:{port}"),
-        format!("neo4j://127.0.0.1:{port}"),
-        format!("127.0.0.1:{port}"),
-    ] {
-        let (_, _, err) = shell(&["--uri", &u, "-g", "nope"], "RETURN 1;\n");
-        assert!(
-            !err.contains("unsupported scheme") && !err.contains("not a connection string"),
-            "{u}: {err}"
-        );
-    }
-    // a wrong scheme is explained, not guessed at
-    let (ok, _, err) = shell(&["--uri", "http://localhost:7687"], "RETURN 1;\n");
-    assert!(!ok && err.contains("unsupported scheme"), "{err}");
-    // +s without anything to verify against says what to do
-    let (ok, _, err) = shell(
-        &["--uri", &format!("cactus+s://127.0.0.1:{port}")],
-        "RETURN 1;\n",
-    );
-    assert!(!ok && err.contains("--tls-ca"), "{err}");
 }
 
 #[test]

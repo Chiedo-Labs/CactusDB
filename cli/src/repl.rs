@@ -5,9 +5,9 @@ use std::io::{BufRead, Write};
 
 use cactusdb_graph::{Database, Value, WriteTransaction};
 
-use crate::client::BoltClient;
-use crate::convert::write_value;
-use crate::packstream::{Pack, Writer, decode};
+use cactusdb_server::client::BoltClient;
+use cactusdb_server::convert::write_value;
+use cactusdb_server::packstream::{Pack, Writer, decode};
 
 /// A rendered result.
 #[derive(Debug, Clone, PartialEq, Eq)]

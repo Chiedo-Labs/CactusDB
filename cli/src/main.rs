@@ -4,12 +4,12 @@ use std::io::{IsTerminal, Read};
 use std::path::PathBuf;
 use std::process::ExitCode;
 
+use cactusdb_cli::repl::{self, Embedded, Remote};
 use cactusdb_graph::Graphs;
 use cactusdb_protocol::uri::{ConnectionUri, Tls};
 use cactusdb_server::auth::{Role, UsersFile};
 use cactusdb_server::client::{BoltClient, ClientOptions, ClientTls, TlsTrust};
 use cactusdb_server::config::Config;
-use cactusdb_server::repl::{self, Embedded, Remote};
 use clap::{Args, Parser, Subcommand};
 
 #[derive(Parser)]

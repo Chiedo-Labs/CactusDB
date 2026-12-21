@@ -157,6 +157,40 @@ fn main() -> Result<(), cactusdb::Error> {
 
 For more about the Rust client library, check its published [crate](https://crates.io/crates/cactusdb) and [docs](https://docs.rs/cactusdb/0.1.2/cactusdb/).
 
+## Installing a prebuilt binary
+
+Prebuilt binaries are available for Linux and macOS (x86-64 and ARM). Download the archive for your platform from the [Releases page](https://github.com/Chiedo-Labs/CactusDB/releases), check it against the `.sha256` file next to it, extract it, and put `cactusdb` on your `PATH`:
+
+```bash
+VERSION=v0.1.1                       # the release you want
+TARGET=x86_64-unknown-linux-gnu      # or aarch64-unknown-linux-gnu, aarch64-apple-darwin, x86_64-apple-darwin
+BASE=https://github.com/Chiedo-Labs/CactusDB/releases/download/$VERSION
+
+curl -fsSLO "$BASE/cactusdb-$VERSION-$TARGET.tar.gz"
+curl -fsSLO "$BASE/cactusdb-$VERSION-$TARGET.tar.gz.sha256"
+
+shasum -a 256 -c "cactusdb-$VERSION-$TARGET.tar.gz.sha256"
+tar xzf "cactusdb-$VERSION-$TARGET.tar.gz"
+
+sudo install -m 0755 "cactusdb-$VERSION-$TARGET/cactusdb" /usr/local/bin/cactusdb
+
+cactusdb --version
+```
+
+Then create the first administrator and start the server (it listens on `127.0.0.1:7687`; a shell is built in):
+
+```bash
+cactusdb user add admin --role admin --data-dir ~/cactusdb-data     # asks for a password
+cactusdb serve --data-dir ~/cactusdb-data
+cactusdb shell --uri cactus://127.0.0.1:7687 -u admin               # in another terminal
+```
+
+For more details, a troubleshooting list and what to do for remote access, check: [Getting started](book/src/getting-started.md).
+
+## Building from source
+
+This needs CMake, a C compiler and, for the full-speed build, OpenMP; build the `cactusdb-cli` package (the binary is called `cactusdb`); see [`cli/README.md`](cli/README.md) and [docs/howto/building-graphblas.md](docs/howto/building-graphblas.md).
+
 ## Repository layout
 
 | Path | Crate | Purpose |
@@ -164,6 +198,8 @@ For more about the Rust client library, check its published [crate](https://crat
 | `cypher/` | `cactusdb-cypher` | Lexer, parser, AST |
 | `graph/` | `cactusdb-graph` | The engine: store, planner, executor, embedded `Database` API |
 | `protocol/` | `cactusdb-protocol` | The Bolt wire protocol without I/O or an engine (PackStream, framing, handshake, messages, status types), shared by the server and the Rust client library (tags and layouts of Bolt structures, certificate fingerprints, connection strings) |
+| `server/` | `cactusdb-server` | The server library: Bolt, TLS, authentication, roles, metrics, around the engine |
+| `cli/` | `cactusdb-cli` | The `cactusdb` command: `serve`, `shell`, `user`, `check-config`, `build-info`, `healthcheck` |
 | `matrix/` | `cactusdb-matrix` | Internal safe sparse-matrix backend over GraphBLAS |
 | `sys/` | `cactusdb-sys` | FFI and build script for SuiteSparse:GraphBLAS |
 | `tck/` | `cactusdb-tck` | openCypher TCK runner with a grow-only allow-list |

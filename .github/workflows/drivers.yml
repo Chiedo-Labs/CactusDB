@@ -26,7 +26,7 @@ jobs:
           key: graphblas-${{ runner.os }}-compact-openmp-${{ hashFiles('scripts/fetch-graphblas.sh', 'sys/build.rs') }}
       - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
       - run: scripts/fetch-graphblas.sh
-      - run: cargo build --locked -p cactusdb-server --features vendored,compact,openmp
+      - run: cargo build --locked -p cactusdb-cli --features vendored,compact,openmp
       - uses: actions/upload-artifact@v4
         with:
           name: cactusdb-debug

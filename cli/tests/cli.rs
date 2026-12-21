@@ -1,5 +1,5 @@
 //! The `cactusdb` binary: user management, configuration checks, the shell, and a served process
-//! that reloads on SIGHUP and stops cleanly on SIGTERM.
+//! that reloads on SIGHUP and stops cleanly on SIGTERM (the binary of the `cactusdb-cli` package).
 
 use std::io::Write;
 use std::process::{Command, Stdio};
@@ -318,4 +318,83 @@ fn the_embedded_shell_and_the_server_share_one_data_directory_layout() {
     assert_eq!(g.get("social").unwrap().stats().nodes, 1);
     assert_eq!(g.get("other").unwrap().stats().nodes, 1);
     assert!(!d.path().join("wal").exists());
+}
+
+/// A served `cactusdb` process that is killed when the guard goes away, so a failed assertion does
+/// not leave a server running.
+struct Served(std::process::Child);
+
+impl Drop for Served {
+    fn drop(&mut self) {
+        let _ = self.0.kill();
+        let _ = self.0.wait();
+    }
+}
+
+/// The shell takes a `cactus://` connection string (user, password and graph in it), the old
+/// `bolt://` and `neo4j://` spellings keep working, and a wrong scheme is explained.
+#[test]
+fn the_shell_connects_with_a_cactus_connection_string() {
+    let d = tempfile::tempdir().unwrap();
+    let data = d.path().join("data").display().to_string();
+    let port = free_port();
+    let addr = format!("127.0.0.1:{port}");
+    let _server = Served(
+        bin()
+            .args([
+                "serve",
+                "--data-dir",
+                &data,
+                "--set",
+                &format!("server.bolt_listen=\"{addr}\""),
+                "--set",
+                "ops.listen=\"\"",
+                "--set",
+                "graphs.auto_create=true",
+            ])
+            .env("CACTUSDB_INITIAL_ADMIN_PASSWORD", "initial-password")
+            .env("RUST_LOG", "warn")
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .spawn()
+            .unwrap(),
+    );
+    wait_for(&addr, "the server");
+
+    let shell = |args: &[&str], stdin: &str| {
+        let mut all = vec!["shell"];
+        all.extend_from_slice(args);
+        run_with_stdin(&all, stdin)
+    };
+    // user, password and graph travel in the string; `cactus://` is plain Bolt, like `bolt://`
+    let uri = format!("cactus://admin:initial-password@{addr}/from-uri");
+    let (ok, _, err) = shell(&["--uri", &uri], "CREATE (:A);\n");
+    assert!(ok, "{err}");
+    // the graph in the string is where the data went: the same string reads it back
+    let (ok, out, err) = shell(&["--uri", &uri], "MATCH (n:A) RETURN count(n) AS c;\n");
+    assert!(ok && out.contains("| 1 "), "{out}{err}");
+    // and the default graph does not have it (`-g` overrides the graph in the string)
+    let (ok, out, err) = shell(
+        &["--uri", &uri, "-g", "cactusdb"],
+        "MATCH (n:A) RETURN count(n) AS c;\n",
+    );
+    assert!(ok && out.contains("| 0 "), "{out}{err}");
+    // the old spellings still work, and a bare host:port still means bolt://
+    for u in [
+        format!("bolt://{addr}"),
+        format!("neo4j://{addr}"),
+        addr.clone(),
+    ] {
+        let (_, _, err) = shell(&["--uri", &u, "-g", "nope"], "RETURN 1;\n");
+        assert!(
+            !err.contains("unsupported scheme") && !err.contains("not a connection string"),
+            "{u}: {err}"
+        );
+    }
+    // a wrong scheme is explained, not guessed at
+    let (ok, _, err) = shell(&["--uri", "http://localhost:7687"], "RETURN 1;\n");
+    assert!(!ok && err.contains("unsupported scheme"), "{err}");
+    // +s without anything to verify against says what to do
+    let (ok, _, err) = shell(&["--uri", &format!("cactus+s://{addr}")], "RETURN 1;\n");
+    assert!(!ok && err.contains("--tls-ca"), "{err}");
 }

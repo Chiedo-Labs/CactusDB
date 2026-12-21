@@ -1,5 +1,8 @@
-//! The CactusDB server: the Bolt protocol, TLS, authentication, coarse roles, metrics and the
-//! `cactusdb` binary around the `cactusdb-graph` engine.
+//! The CactusDB server: the Bolt protocol, TLS, authentication, coarse roles and metrics around
+//! the `cactusdb-graph` engine.
+//!
+//! This is a library. The `cactusdb` command (`serve`, `shell`, `user`, ...) is the `cactusdb-cli`
+//! crate, which depends on this one.
 //!
 //! The library is split so each piece can be tested alone:
 //!
@@ -9,8 +12,7 @@
 //! * [`graph_cmd`]: `CREATE GRAPH`, `DROP GRAPH`, `SHOW GRAPHS`;
 //! * [`auth`], [`tls`], [`config`], [`metrics`]: security, certificates, settings and monitoring;
 //! * [`server`] and [`ops`]: the listener, shutdown and reload, and the health/metrics/admin endpoint;
-//! * [`client`]: a small client for tests and the shell;
-//! * [`repl`]: the interactive shell.
+//! * [`client`]: a small Bolt client, used by the tests and by the shell in `cactusdb-cli`.
 
 #![deny(missing_docs)]
 
@@ -23,7 +25,6 @@ pub mod convert;
 pub mod graph_cmd;
 pub mod metrics;
 pub mod ops;
-pub mod repl;
 pub mod server;
 pub mod tls;
 

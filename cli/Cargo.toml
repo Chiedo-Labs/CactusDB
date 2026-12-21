@@ -1,0 +1,46 @@
+[package]
+name = "cactusdb-cli"
+description = "The cactusdb command: serve, shell, user administration, configuration checks"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+homepage.workspace = true
+authors.workspace = true
+readme = "README.md"
+keywords = ["graph", "database", "cypher", "cli", "shell"]
+categories = ["database-implementations", "command-line-utilities"]
+publish = false
+
+[lib]
+name = "cactusdb_cli"
+path = "src/lib.rs"
+
+[[bin]]
+name = "cactusdb"
+path = "src/main.rs"
+
+[dependencies]
+cactusdb-graph = { path = "../graph" }
+# cactusdb-protocol = { path = "../protocol" }
+cactusdb-protocol = { version = "=0.1.0" }
+cactusdb-server = { path = "../server" }
+clap = { version = "4", features = ["derive", "env"] }
+rpassword = "7"
+signal-hook = "0.3"
+toml = "0.9"
+tracing = "0.1"
+tracing-subscriber = { version = "0.3", default-features = false, features = ["fmt", "env-filter", "json", "ansi", "std"] }
+
+[dev-dependencies]
+tempfile = "3"
+
+[features]
+vendored = ["cactusdb-server/vendored"]
+system = ["cactusdb-server/system"]
+compact = ["cactusdb-server/compact"]
+openmp = ["cactusdb-server/openmp"]
+
+[lints]
+workspace = true

@@ -9,8 +9,9 @@ members = [
     "matrix",
     "tck",
     "bench",
+    "cli",
 ]
-# Anything that links SuiteSparse:GraphBLAS (the engine, the server, the matrix backend, and the benchmarks)
+# Anything that links SuiteSparse:GraphBLAS (the engine, the server, the cactusdb command, the matrix backend, and the benchmarks)
 # is not a default member: a plain `cargo build` / `cargo test` must work without a
 # C toolchain. Build and test those with `scripts/test-native.sh`.
 default-members = [
@@ -21,7 +22,7 @@ default-members = [
 ]
 
 [workspace.package]
-version = "0.1.1"
+version = "0.2.0"
 edition = "2024"
 rust-version = "1.92"
 license = "MIT OR Apache-2.0"

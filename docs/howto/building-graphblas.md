@@ -70,7 +70,7 @@ scripts/build-graphblas.sh third_party/GraphBLAS ~/.local/graphblas             
 scripts/build-graphblas.sh third_party/GraphBLAS ~/.local/graphblas-compact --compact   # smoke tests
 
 CACTUSDB_GRAPHBLAS_PREFIX=~/.local/graphblas \
-  cargo build --release -p cactusdb-server --features vendored,openmp
+  cargo build --release -p cactusdb-cli --features vendored,openmp
 ```
 
 When `CACTUSDB_GRAPHBLAS_PREFIX` is set, `sys/build.rs` links that installation and compiles no

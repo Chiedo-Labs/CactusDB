@@ -7,7 +7,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 # These crates link SuiteSparse:GraphBLAS; scripts/test-native.sh covers them.
 cargo test --workspace \
-  --exclude cactusdb-server --exclude cactusdb-matrix --exclude cactusdb-graph --exclude cactusdb-bench
+  --exclude cactusdb-server --exclude cactusdb-cli --exclude cactusdb-matrix --exclude cactusdb-graph --exclude cactusdb-bench
 # cargo deny check
 # Front-end conformance needs the TCK (scripts/fetch-tck.sh); skipped when it is not fetched.
 if [ -d tck/features ]; then

@@ -4,7 +4,7 @@
 #
 #   scripts/fetch-graphblas.sh
 #   scripts/build-graphblas.sh third_party/GraphBLAS /opt/graphblas            # full kernels, OpenMP
-#   CACTUSDB_GRAPHBLAS_PREFIX=/opt/graphblas cargo build --release -p cactusdb-server --features vendored,openmp
+#   CACTUSDB_GRAPHBLAS_PREFIX=/opt/graphblas cargo build --release -p cactusdb-cli --features vendored,openmp
 #
 # `sys/build.rs` links a prebuilt installation in preference to building from source whenever
 # CACTUSDB_GRAPHBLAS_PREFIX is set. The container image uses this: GraphBLAS compiles in its own

@@ -40,7 +40,7 @@ jobs:
           echo "CACTUSDB_OMP_LIB_DIR=$(brew --prefix libomp)/lib" >> "$GITHUB_ENV"
       - run: scripts/fetch-graphblas.sh
       # Full kernels (no `compact`): the whole point of a release binary is speed.
-      - run: cargo build --release --locked -p cactusdb-server --features vendored,openmp
+      - run: cargo build --release --locked -p cactusdb-cli --features vendored,openmp
       - name: Check that this is the full-speed build
         run: |
           target/release/cactusdb build-info | tee build-info.txt

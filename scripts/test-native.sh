@@ -29,7 +29,7 @@ fi
 feature_arg="$(IFS=,; echo "${features[*]}")"
 
 # shellcheck disable=SC2086
-cargo test ${CARGO_EXTRA_ARGS:-} -p cactusdb-matrix -p cactusdb-graph -p cactusdb-server -p cactusdb-bench --features "$feature_arg"
+cargo test ${CARGO_EXTRA_ARGS:-} -p cactusdb-matrix -p cactusdb-graph -p cactusdb-server -p cactusdb-cli -p cactusdb-bench --features "$feature_arg"
 
 if [ "${RUN_BENCH_SMOKE:-0}" = "1" ]; then
   # shellcheck disable=SC2086

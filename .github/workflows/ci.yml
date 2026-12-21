@@ -139,7 +139,7 @@ jobs:
       - run: >
           cargo check --locked --all-targets
           -p cactusdb-protocol -p cactusdb-cypher -p cactusdb-matrix -p cactusdb-sys
-          -p cactusdb-graph -p cactusdb-server -p cactusdb-bench
+          -p cactusdb-graph -p cactusdb-server -p cactusdb-cli -p cactusdb-bench
 
   cypher-bench:
     name: Cypher front-end benchmarks
