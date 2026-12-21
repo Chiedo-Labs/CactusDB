@@ -201,7 +201,7 @@ name = "cactusdb-cli"
 version = "0.2.0"
 dependencies = [
  "cactusdb-graph",
- "cactusdb-protocol 0.1.0",
+ "cactusdb-protocol",
  "cactusdb-server",
  "clap",
  "rpassword",
@@ -239,12 +239,6 @@ dependencies = [
 
 [[package]]
 name = "cactusdb-protocol"
-version = "0.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a93a03d7bcb13e717ff5566aea25441d37ff08b29de416fcfccb1796c8c2ddc5"
-
-[[package]]
-name = "cactusdb-protocol"
 version = "0.2.0"
 
 [[package]]
@@ -254,7 +248,7 @@ dependencies = [
  "argon2",
  "aws-lc-rs",
  "cactusdb-graph",
- "cactusdb-protocol 0.2.0",
+ "cactusdb-protocol",
  "rcgen",
  "rustls",
  "rustls-pki-types",

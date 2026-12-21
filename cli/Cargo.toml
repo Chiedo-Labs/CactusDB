@@ -23,8 +23,7 @@ path = "src/main.rs"
 
 [dependencies]
 cactusdb-graph = { path = "../graph" }
-# cactusdb-protocol = { path = "../protocol" }
-cactusdb-protocol = { version = "=0.1.0" }
+cactusdb-protocol = { path = "../protocol" }
 cactusdb-server = { path = "../server" }
 clap = { version = "4", features = ["derive", "env"] }
 rpassword = "7"
