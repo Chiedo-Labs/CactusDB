@@ -57,7 +57,7 @@ jobs:
           cp target/release/cactusdb LICENSE-MIT LICENSE-APACHE NOTICE README.md config/cactusdb.example.toml "$name"/
           tar czf "$name.tar.gz" "$name"
           shasum -a 256 "$name.tar.gz" > "$name.tar.gz.sha256"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bin-${{ matrix.target }}
           path: cactusdb-*.tar.gz*
@@ -126,7 +126,7 @@ jobs:
           mkdir -p /tmp/digests
           digest="${{ steps.push.outputs.digest }}"
           touch "/tmp/digests/${digest#sha256:}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: digests-${{ matrix.profile }}-${{ strategy.job-index }}
           path: /tmp/digests/*

@@ -30,7 +30,7 @@ jobs:
       # 10 minutes per target by default: enough to saturate the TCK-seeded corpus; raise it with
       # the workflow input when hunting for something specific.
       - run: scripts/fuzz-cypher.sh ${{ matrix.target }} ${{ inputs.seconds || '600' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: fuzz-crash-${{ matrix.target }}
@@ -50,7 +50,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: cargo install cargo-fuzz --locked
       - run: scripts/fuzz-server.sh ${{ matrix.target }} ${{ inputs.seconds || '600' }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: fuzz-crash-bolt-${{ matrix.target }}
