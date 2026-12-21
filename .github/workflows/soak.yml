@@ -34,7 +34,7 @@ jobs:
         with: { key: loom }
       - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
       - run: scripts/fetch-graphblas.sh
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .native-build/graphblas
           key: graphblas-compact-${{ runner.os }}-${{ hashFiles('scripts/fetch-graphblas.sh', 'sys/build.rs') }}
@@ -50,7 +50,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - run: sudo apt-get update && sudo apt-get install -y cmake libgomp1
       - run: scripts/fetch-graphblas.sh
-      - uses: actions/cache@v4
+      - uses: actions/cache@v6
         with:
           path: .native-build/graphblas
           key: graphblas-compact-${{ runner.os }}-${{ hashFiles('scripts/fetch-graphblas.sh', 'sys/build.rs') }}
