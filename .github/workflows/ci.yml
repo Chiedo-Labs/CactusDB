@@ -110,7 +110,7 @@ jobs:
       # compact, so there is deliberately no pass/fail threshold on absolute timings (the optimizer
       # ratios above are the exception); correctness of every
       # workload is enforced because the harness exits non-zero when a result differs from the reference.
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: runner.os == 'Linux'
         with:
           name: bench-micro-${{ github.sha }}
@@ -154,7 +154,7 @@ jobs:
       # runners are noisy, so like the engine micro-benchmarks there is no timing threshold yet;
       # the numbers are archived per commit for trend inspection.
       - run: CACTUSDB_BENCH_CORPUS=/tmp/tck-corpus cargo bench -p cactusdb-cypher --bench parse -- --json | tee bench-cypher.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: bench-cypher-${{ github.sha }}
           path: bench-cypher.json
