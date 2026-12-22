@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Smoke-tests the container images the way a user meets them. Needs Docker.
 #
-#   scripts/image-smoke.sh cactusdb/cactusdb            # the production image
-#   scripts/image-smoke.sh cactusdb/cactusdb:dev dev    # the development image
+#   scripts/image-smoke.sh cactuzdb/cactusdb            # the production image
+#   scripts/image-smoke.sh cactuzdb/cactusdb:dev dev    # the development image
 #
 # Production profile: the binary is the full-speed build; the bare `docker run -p 7687:7687`
 # starts; it prints a fingerprint and a generated admin password; plain-text and unauthenticated
@@ -48,8 +48,7 @@ fi
 
 logs="$(docker logs "$name" 2>&1 | sed 's/\x1b\[[0-9;]*m//g')"
 fp="$(grep -Eo '([0-9A-F]{2}:){31}[0-9A-F]{2}' <<<"$logs" | head -1)"
-# the banner: "Created the administrator `admin` with the generated password:", a blank line, the password
-pw="$(sed -n '/^Created the administrator/{n;n;s/^ *//;p;q;}' <<<"$logs")"
+pw="$(sed -n '/^Created the administrator/,$p' <<<"$logs" | grep -m1 -E '^ {4}[A-Za-z0-9]{16,}$' | tr -d ' ')"
 [ -n "$fp" ] || fail "no certificate fingerprint in the log"
 [ -n "$pw" ] || fail "no generated admin password in the log"
 
